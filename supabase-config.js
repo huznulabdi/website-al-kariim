@@ -8,6 +8,6 @@
    Selama belum diisi, website memakai data dari config.js (mode statis).
    ===================================================================== */
 window.SUPABASE_CONFIG = {
-  url: "https://odlfvotiabibwxzlnlzf.supabase.co/rest/v1/",
+  url: "https://odlfvotiabibwxzlnlzf.supabase.co",
   anonKey: "sb_publishable_JdflArosOpwGxfjnXDCm9g_aflyGNYq",
 };
