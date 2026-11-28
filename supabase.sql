@@ -124,5 +124,5 @@ create policy "admin hapus media" on storage.objects
 
 -- 7) ★ EMAIL ADMIN — ganti dengan email Anda (boleh lebih dari satu) ----
 insert into public.admin_users (email) values
-  ('admin@contoh.com')
+  ('huznulabdi22@gmail.com'), ('admintbqk@gmail.com')
 on conflict (email) do nothing;
