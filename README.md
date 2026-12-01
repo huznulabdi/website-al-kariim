@@ -107,3 +107,6 @@ Ubah tag itu secara manual (cukup sekali). Siapkan gambar 1200×630 dan tulis **
 - **Supabase gratis:** project bisa dijeda bila tidak ada aktivitas selama beberapa hari. Bila website tidak tampil, buka dashboard Supabase lalu klik **Restore project**.
 - **Tanpa database:** bila `supabase-config.js` dikosongkan, website tetap jalan memakai `config.js` (mode statis).
 - Gambar yang di-upload otomatis diperkecil (maks. 1600 px) agar website tetap ringan.
+
+## Saat update kode
+Hosting menyimpan file JS/CSS di browser pengunjung sampai 30 hari. Setiap kali mengubah file di `assets/` atau `admin/`, naikkan nomor `?v=` di `index.html` dan `admin/index.html` (misalnya `?v=20261201a` → `?v=20261215a`) agar pengunjung langsung mendapat versi baru.
