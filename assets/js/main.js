@@ -42,6 +42,8 @@ window.renderSite = function (S) {
     bank: "M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3",
     menu: "M3 6h18M3 12h18M3 18h18",
     x: "M18 6 6 18M6 6l12 12",
+    prev: "M15 18l-6-6 6-6", next: "M9 18l6-6-6-6",
+    images: "M8 3h11a2 2 0 0 1 2 2v11M3 8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 17l4-4 5 5M13 13.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z",
     arrow: "M5 12h14M12 5l7 7-7 7",
     plus: "M12 5v14M5 12h14",
     image: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 15l-5-5L5 21",
@@ -292,12 +294,23 @@ window.renderSite = function (S) {
     </div></section>`);
 
   const gl = S.galeri;
+  // Satu kegiatan = satu album. Format lama { gambar, keterangan } tetap didukung.
+  const fotoAlbum = (g) => (Array.isArray(g.foto) && g.foto.length ? g.foto : g.gambar ? [{ src: g.gambar, teks: "" }] : [])
+    .map((f) => (typeof f === "string" ? { src: f, teks: "" } : f)).filter((f) => f && f.src);
+  const judulAlbum = (g) => g.judul || g.keterangan || "Kegiatan";
   if (on(gl))
     secs.galeri = (`
     <section id="galeri" class="section"><div class="container">
       ${head(gl)}
       <div class="gallery">
-        ${gl.item.map((g, i) => `<figure class="g-item reveal" data-gal="${i}" tabindex="0">${img(g.gambar, g.keterangan, "image")}<figcaption>${esc(g.keterangan)}</figcaption></figure>`).join("")}
+        ${(gl.item || []).map((g, i) => {
+          const f = fotoAlbum(g), n = f.length;
+          return `<figure class="g-item reveal" data-gal="${i}" tabindex="0" role="button" aria-label="${esc(judulAlbum(g))}${n ? `, ${n} foto` : ""}">
+            ${img(f[0]?.src, judulAlbum(g), "image")}
+            ${n > 1 ? `<span class="g-count">${icon("images")} ${n}</span>` : ""}
+            <figcaption><strong>${esc(judulAlbum(g))}</strong>${g.tanggal ? `<small>${fmtTgl(g.tanggal)}</small>` : ""}</figcaption>
+          </figure>`;
+        }).join("")}
       </div>
     </div></section>`);
 
@@ -536,6 +549,56 @@ window.renderSite = function (S) {
   const close = () => { modal.classList.remove("show"); modal.setAttribute("aria-hidden", "true"); document.body.style.overflow = ""; if (location.search.includes("kampanye=")) history.replaceState(null, "", location.pathname + location.hash); };
   modal.addEventListener("click", (e) => { if (e.target.closest("[data-close]")) close(); });
   addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  /* ---------- Penampil album foto (lightbox) ---------- */
+  const bukaAlbum = (al, start = 0) => {
+    const f = fotoAlbum(al);
+    if (!f.length) return;
+    let i = Math.max(0, Math.min(start, f.length - 1));
+    const lb = document.createElement("div");
+    lb.className = "lb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.setAttribute("aria-label", judulAlbum(al));
+    lb.innerHTML = `
+      <div class="lb-top">
+        <div class="lb-title"><strong>${esc(judulAlbum(al))}</strong>${al.tanggal ? `<small>${fmtTgl(al.tanggal)}</small>` : ""}</div>
+        <span class="lb-no"></span>
+        <button class="lb-btn lb-x" aria-label="Tutup">${icon("x")}</button>
+      </div>
+      <div class="lb-stage">
+        ${f.length > 1 ? `<button class="lb-btn lb-nav lb-prev" aria-label="Foto sebelumnya">${icon("prev")}</button>` : ""}
+        <img class="lb-img" alt="">
+        ${f.length > 1 ? `<button class="lb-btn lb-nav lb-next" aria-label="Foto berikutnya">${icon("next")}</button>` : ""}
+      </div>
+      <p class="lb-cap"></p>
+      ${al.keterangan && al.judul ? `<p class="lb-desc">${esc(al.keterangan)}</p>` : ""}
+      ${f.length > 1 ? `<div class="lb-thumbs">${f.map((x, k) => `<button data-k="${k}" aria-label="Foto ${k + 1}"><img src="${esc(x.src)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}`;
+    document.body.appendChild(lb);
+    document.body.style.overflow = "hidden";
+    const im = lb.querySelector(".lb-img"), cap = lb.querySelector(".lb-cap"), no = lb.querySelector(".lb-no");
+    const show = () => {
+      im.classList.remove("in");
+      im.onload = () => im.classList.add("in");
+      im.src = f[i].src; im.alt = f[i].teks || judulAlbum(al);
+      cap.textContent = f[i].teks || ""; cap.hidden = !f[i].teks;
+      no.textContent = f.length > 1 ? `${i + 1} / ${f.length}` : "";
+      lb.querySelectorAll(".lb-thumbs button").forEach((b, k) => { b.classList.toggle("on", k === i); if (k === i) b.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); });
+      [f[i + 1], f[i - 1]].forEach((x) => { if (x) new Image().src = x.src; }); // muat lebih awal
+    };
+    const go = (d) => { i = (i + d + f.length) % f.length; show(); };
+    const tutup = () => { lb.remove(); document.body.style.overflow = ""; removeEventListener("keydown", key); };
+    const key = (e) => { if (e.key === "Escape") tutup(); else if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); };
+    addEventListener("keydown", key);
+    lb.addEventListener("click", (e) => {
+      if (e.target.closest(".lb-x") || e.target === lb || e.target.classList.contains("lb-stage")) return tutup();
+      if (e.target.closest(".lb-prev")) return go(-1);
+      if (e.target.closest(".lb-next")) return go(1);
+      const t = e.target.closest("[data-k]"); if (t) { i = +t.dataset.k; show(); }
+    });
+    let x0 = null;
+    lb.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener("touchend", (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); x0 = null; });
+    show();
+    lb.querySelector(".lb-x").focus();
+  };
+
   const act = (e) => {
     if (e.type === "keydown" && e.key !== "Enter") return;
     const n = e.target.closest("[data-news]"), g = e.target.closest("[data-gal]");
@@ -543,8 +606,7 @@ window.renderSite = function (S) {
       const b = br.item[+n.dataset.news];
       open(`<div class="m-img">${img(b.gambar, b.judul)}</div><div class="m-body"><time>${icon("calendar")} ${fmtTgl(b.tanggal)}${b.kategori ? " · " + esc(b.kategori) : ""}</time><h2>${esc(b.judul)}</h2>${String(b.isi || b.ringkasan).split(/\n\s*\n/).map((p) => `<p>${esc(p)}</p>`).join("")}</div>`);
     } else if (g) {
-      const it = gl.item[+g.dataset.gal];
-      open(`<div class="m-gal">${img(it.gambar, it.keterangan)}</div><p class="m-cap">${esc(it.keterangan)}</p>`, true);
+      bukaAlbum(gl.item[+g.dataset.gal], 0);
     }
   };
   document.addEventListener("click", act);

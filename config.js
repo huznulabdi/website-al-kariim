@@ -394,13 +394,14 @@ window.SITE = {
     tampil: true,
     label: "Galeri",
     judul: "Dokumentasi Kegiatan",
+    // Satu kegiatan = satu album. foto: [{ src: "url-gambar", teks: "keterangan foto" }]
     item: [
-      { gambar: "", keterangan: "Khataman Bil-Hifzhi" },
-      { gambar: "", keterangan: "Setoran hafalan santri" },
-      { gambar: "", keterangan: "Tasmi' 30 Juz" },
-      { gambar: "", keterangan: "Kajian kitab" },
-      { gambar: "", keterangan: "Madrasah Sore" },
-      { gambar: "", keterangan: "Konsep kawasan Eco-Pesantren (ilustrasi)" },
+      { judul: "Khataman Bil-Hifzhi", tanggal: "", keterangan: "", foto: [] },
+      { judul: "Setoran hafalan santri", tanggal: "", keterangan: "", foto: [] },
+      { judul: "Tasmi' 30 Juz", tanggal: "", keterangan: "", foto: [] },
+      { judul: "Kajian kitab", tanggal: "", keterangan: "", foto: [] },
+      { judul: "Madrasah Sore", tanggal: "", keterangan: "", foto: [] },
+      { judul: "Konsep kawasan Eco-Pesantren (ilustrasi)", tanggal: "", keterangan: "", foto: [] },
     ],
   },
 

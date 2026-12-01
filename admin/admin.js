@@ -32,7 +32,7 @@
     phone: "M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z",
     layout: "M3 3h18v18H3zM3 9h18M9 21V9",
     db: "M12 8c4.97 0 9-1.34 9-3s-4.03-3-9-3-9 1.34-9 3 4.03 3 9 3zM21 12c0 1.66-4 3-9 3s-9-1.34-9-3M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5",
-    up: "M18 15l-6-6-6 6", down: "M6 9l6 6 6-6",
+    up: "M18 15l-6-6-6 6", down: "M6 9l6 6 6-6", left: "M15 18l-6-6 6-6", right: "M9 18l6-6-6-6",
     copy: "M9 9h11a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1",
     trash: "M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2",
     upload: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12",
@@ -77,6 +77,7 @@
   const TA = (key, label, o = {}) => ({ key, label, type: "textarea", full: true, ...o });
   const N = (key, label, o = {}) => ({ key, label, type: "number", ...o });
   const IMG = (key, label, o = {}) => ({ key, label, type: "image", ...o });
+  const GALLERY = (key, label, o = {}) => ({ key, label, type: "gallery", ...o });
   const COL = (key, label) => ({ key, label, type: "color" });
   const DATE = (key, label, o = {}) => ({ key, label, type: "date", ...o });
   const BOOL = (key, label, o = {}) => ({ key, label, type: "bool", full: true, ...o });
@@ -223,7 +224,8 @@
     },
     {
       grup: "Konten Website", id: "galeri", label: "Galeri", icon: "image",
-      forms: [{ path: "galeri", judul: "Galeri Foto", fields: [TAMPIL, ...HEAD, LIST("item", "Foto", [IMG("gambar", "Foto", { full: true }), T("keterangan", "Keterangan", { full: true })], { label1: (x) => x.keterangan || "Foto", baru: { gambar: "", keterangan: "" } })] }],
+      forms: [{ path: "galeri", judul: "Galeri Kegiatan", desc: "Satu kegiatan = satu album. Foto pertama menjadi sampul. Anda bisa memilih banyak foto sekaligus atau menyeretnya ke kotak foto.", fields: [TAMPIL, ...HEAD, LIST("item", "Kegiatan", [T("judul", "Nama kegiatan", { full: true }), DATE("tanggal", "Tanggal (opsional)"), TA("keterangan", "Keterangan singkat (opsional)", { rows: 2, full: true }), GALLERY("foto", "Foto kegiatan")], { label1: (x) => x.judul || x.keterangan || "Kegiatan baru", sub: (x) => { const n = Array.isArray(x.foto) ? x.foto.length : x.gambar ? 1 : 0; return n + " foto"; }, baru: { judul: "", tanggal: "", keterangan: "", foto: [] },
+        prepare: (x) => { if (!Array.isArray(x.foto)) x.foto = x.gambar ? [{ src: x.gambar, teks: "" }] : []; if ("gambar" in x) { if (!x.judul && x.keterangan) { x.judul = x.keterangan; x.keterangan = ""; } delete x.gambar; } } })] }],
     },
     {
       grup: "Konten Website", id: "tim", label: "Pengurus", icon: "users",
@@ -267,7 +269,7 @@
   /* =====================================================================
      PEMBANGUN FORMULIR
      ===================================================================== */
-  const prevSrc = (v) => (!v ? "" : /^(https?:|data:|\/)/.test(v) ? v : "../" + v);
+  const prevSrc = (v) => (!v ? "" : /^(https?:|data:|\/)/.test(v) ? v : "/" + v);
 
   async function resizeImage(file, max = 1600) {
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
@@ -340,6 +342,68 @@
       };
       el.append(box);
       el.addEventListener("click", (e) => { if (e.target.closest("button")) e.preventDefault(); });
+    } else if (f.type === "gallery") {
+      // Ubah format lama { gambar } menjadi daftar foto
+      if (!Array.isArray(obj[f.key])) obj[f.key] = obj.gambar ? [{ src: obj.gambar, teks: "" }] : [];
+      if ("gambar" in obj) { if (!obj.judul && obj.keterangan) { obj.judul = obj.keterangan; obj.keterangan = ""; } delete obj.gambar; }
+      const arr = obj[f.key];
+      for (let k = 0; k < arr.length; k++) if (typeof arr[k] === "string") arr[k] = { src: arr[k], teks: "" };
+      const box = h(`<div class="galf"><div class="galf-grid"></div>
+        <div class="galf-drop"><input type="file" accept="image/*" multiple hidden>
+          <button type="button" class="btn soft xs up">${icon("upload")} Upload foto</button>
+          <span class="hint">Bisa pilih banyak foto sekaligus, atau seret foto ke sini.</span>
+          <span class="galf-prog" hidden></span></div></div>`);
+      const grid = box.querySelector(".galf-grid"), file = box.querySelector("input[type=file]"), btn = box.querySelector(".up"), prog = box.querySelector(".galf-prog");
+      const draw = () => {
+        grid.innerHTML = "";
+        arr.forEach((ft, k) => {
+          const c = h(`<div class="galf-item${k === 0 ? " cover" : ""}">
+            <div class="galf-img" style="background-image:url('${esc(prevSrc(ft.src)).replace(/'/g, "%27")}')">${k === 0 ? `<span class="galf-badge">Sampul</span>` : ""}<span class="galf-no">${k + 1}</span></div>
+            <input type="text" placeholder="Keterangan foto (opsional)">
+            <div class="galf-acts">
+              <button type="button" data-a="l" title="Geser ke kiri" ${k === 0 ? "disabled" : ""}>${icon("left")}</button>
+              <button type="button" data-a="cover" title="Jadikan sampul" ${k === 0 ? "disabled" : ""}>${icon("star")}</button>
+              <button type="button" data-a="r" title="Geser ke kanan" ${k === arr.length - 1 ? "disabled" : ""}>${icon("right")}</button>
+              <button type="button" data-a="del" class="del" title="Hapus foto">${icon("trash")}</button>
+            </div></div>`);
+          const t = c.querySelector("input"); t.value = ft.teks || "";
+          t.oninput = () => { ft.teks = t.value; changed(); };
+          c.querySelector(".galf-acts").onclick = (e) => {
+            const b = e.target.closest("button"); if (!b) return; e.preventDefault();
+            const a = b.dataset.a;
+            if (a === "l" && k > 0) [arr[k - 1], arr[k]] = [arr[k], arr[k - 1]];
+            else if (a === "r" && k < arr.length - 1) [arr[k + 1], arr[k]] = [arr[k], arr[k + 1]];
+            else if (a === "cover") arr.unshift(...arr.splice(k, 1));
+            else if (a === "del") { if (!confirm("Hapus foto ini dari album?")) return; arr.splice(k, 1); }
+            else return;
+            draw(); changed();
+          };
+          grid.append(c);
+        });
+        if (!arr.length) grid.append(h(`<p class="galf-empty">${icon("image")} Belum ada foto.</p>`));
+      };
+      const unggah = async (files) => {
+        files = [...files].filter((x) => /^image\//.test(x.type));
+        if (!files.length) return;
+        btn.disabled = true; prog.hidden = false;
+        let ok = 0, gagal = 0;
+        for (const [k, fl] of files.entries()) {
+          prog.textContent = `Mengunggah ${k + 1} dari ${files.length}…`;
+          try { arr.push({ src: await uploadMedia(fl), teks: "" }); ok++; draw(); changed(); }
+          catch (e) { gagal++; console.error(e); }
+        }
+        btn.disabled = false; prog.hidden = true; file.value = "";
+        toast(gagal ? `${ok} foto terunggah, ${gagal} gagal` : `${ok} foto terunggah — jangan lupa klik Simpan`, !!gagal);
+      };
+      btn.onclick = (e) => { e.preventDefault(); file.click(); };
+      file.onchange = () => unggah(file.files);
+      const drop = box.querySelector(".galf-drop");
+      ["dragenter", "dragover"].forEach((ev) => box.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+      ["dragleave", "drop"].forEach((ev) => box.addEventListener(ev, (e) => { e.preventDefault(); if (ev === "drop" || !box.contains(e.relatedTarget)) drop.classList.remove("over"); }));
+      box.addEventListener("drop", (e) => unggah(e.dataTransfer.files));
+      draw();
+      el = h(`<div class="fld full"><span>${esc(f.label)}</span></div>`); el.append(box);
+      return el;
     } else if (f.type === "strings" || f.type === "numbers") {
       const isNum = f.type === "numbers";
       if (!Array.isArray(obj[f.key])) obj[f.key] = [];
@@ -415,6 +479,7 @@
           if (built) return; built = true;
           const body = d.querySelector(".lst-body");
           if (f.info) { const inf = f.info(it); if (inf) body.append(h(`<div class="info-box">${inf}</div>`)); }
+          if (f.prepare) f.prepare(it);
           body.append(fieldsEl(it, f.fields, upd));
         };
         d.addEventListener("toggle", () => d.open && build());

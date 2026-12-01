@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Panel Admin</title>
-  <link rel="icon" href="../assets/img/logo.svg" />
+  <link rel="icon" href="/assets/img/logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="admin.css" />
+  <link rel="stylesheet" href="/admin/admin.css" />
 </head>
 <body>
   <!-- Layar login -->
@@ -22,7 +22,7 @@
       <label class="fld"><span>Kata sandi</span><input type="password" name="password" required autocomplete="current-password" /></label>
       <p class="err" id="login-err" hidden></p>
       <button class="btn primary block" type="submit">Masuk</button>
-      <a class="back" href="../">← Kembali ke website</a>
+      <a class="back" href="/">← Kembali ke website</a>
     </form>
   </section>
 
@@ -31,7 +31,7 @@
     <div class="login-card">
       <h1>Database belum terhubung</h1>
       <p class="muted">Isi <code>url</code> dan <code>anonKey</code> di file <code>supabase-config.js</code>, lalu deploy ulang (cukup sekali). Panduan lengkap ada di <code>README.md</code>.</p>
-      <a class="btn primary block" href="../">Kembali ke website</a>
+      <a class="btn primary block" href="/">Kembali ke website</a>
     </div>
   </section>
 
@@ -48,7 +48,7 @@
         <h2 id="page-title">Dashboard</h2>
         <span class="save-state" id="save-state"></span>
         <div class="top-actions">
-          <a class="btn ghost sm" href="../" target="_blank" rel="noopener" id="view-site">Lihat Website</a>
+          <a class="btn ghost sm" href="/" target="_blank" rel="noopener" id="view-site">Lihat Website</a>
           <button class="btn primary sm" id="save-btn" disabled>Simpan</button>
           <button class="icon-btn" id="logout-btn" title="Keluar" aria-label="Keluar"></button>
         </div>
@@ -60,10 +60,10 @@
 
   <div id="toast" class="toast"></div>
 
-  <script src="../config.js"></script>
-  <script src="../supabase-config.js"></script>
-  <script src="../assets/vendor/supabase.js"></script>
-  <script src="../assets/js/data.js"></script>
-  <script src="admin.js"></script>
+  <script src="/config.js"></script>
+  <script src="/supabase-config.js"></script>
+  <script src="/assets/vendor/supabase.js"></script>
+  <script src="/assets/js/data.js"></script>
+  <script src="/admin/admin.js"></script>
 </body>
 </html>

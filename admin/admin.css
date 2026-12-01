@@ -184,3 +184,24 @@ td .acts { display: flex; gap: 4px; flex-wrap: wrap; }
 .fld { grid-template-columns: minmax(0, 1fr); }
 .lst, .lst-item, .lst-body { min-width: 0; }
 .main, .page { overflow-x: clip; }
+
+/* ---------- Album foto (galeri) ---------- */
+.galf { display: grid; gap: 10px; }
+.galf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.galf-item { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; display: grid; }
+.galf-item.cover { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
+.galf-img { position: relative; aspect-ratio: 4/3; background: #eef3f2 center/cover no-repeat; }
+.galf-badge { position: absolute; left: 6px; top: 6px; background: var(--primary); color: #fff; font-size: .68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.galf-no { position: absolute; right: 6px; top: 6px; background: rgba(0,0,0,.55); color: #fff; font-size: .7rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; }
+.galf-item input { border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 7px 9px; font-size: .8rem; }
+.galf-acts { display: flex; border-top: 1px solid var(--line); }
+.galf-acts button { flex: 1; border: 0; background: none; padding: 6px 0; cursor: pointer; color: var(--muted); display: grid; place-items: center; }
+.galf-acts button:hover:not([disabled]) { background: var(--primary-soft); color: var(--primary); }
+.galf-acts button.del:hover { background: #fdecea; color: #b42318; }
+.galf-acts button[disabled] { opacity: .3; cursor: default; }
+.galf-acts .ic { width: 16px; height: 16px; }
+.galf-drop { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px; border: 1.5px dashed var(--line); border-radius: 12px; background: #fbfcfc; transition: .2s; }
+.galf-drop.over { border-color: var(--primary); background: var(--primary-soft); }
+.galf-prog { font-size: .82rem; font-weight: 600; color: var(--primary); }
+.galf-empty { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .88rem; padding: 6px 2px; }
+.galf-empty .ic { width: 18px; height: 18px; }
